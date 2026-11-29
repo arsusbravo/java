@@ -28,10 +28,10 @@
         <div id="mobile-menu" class="hidden md:hidden pb-4">
             <ul class="flex flex-col gap-4">
                 <li><a href="{{ url('/') }}" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">Home</a></li>
-                <li><a href="#destinations" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">Destinations</a></li>
-                <li><a href="#articles" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">Articles</a></li>
-                <li><a href="#about" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">About</a></li>
-                <li><a href="#contact" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">Contact</a></li>
+                <li><a href="{{ route('destinations.index') }}" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">Destinations</a></li>
+                <li><a href="{{ route('articles.index') }}" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">Articles</a></li>
+                <li><a href="{{ route('home.about') }}" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">About</a></li>
+                <li><a href="{{ route('contact') }}" class="block font-medium text-gray-700 hover:text-java-accent transition-colors duration-300 text-sm uppercase tracking-wide">Contact</a></li>
             </ul>
         </div>
     </div>

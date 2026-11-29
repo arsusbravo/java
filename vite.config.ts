@@ -11,7 +11,8 @@ export default defineConfig({
                 'resources/js/app.ts',
                 'resources/css/app.css',
                 'resources/css/web.css',
-                'resources/sass/web.scss'
+                'resources/sass/web.scss',
+                'resources/js/java-hero/main.js',
             ],
             ssr: 'resources/js/ssr.ts',
             refresh: true,
