@@ -83,7 +83,7 @@ export function renderPanel(panel, region, places, index, total) {
         ...places.filter((place) => place.image).slice(0, 4).map((place) =>
             el('a', { href: place.url }, [
                 el('img', { src: place.image, alt: place.alt || place.name, loading: 'lazy' }),
-                document.createTextNode(place.name),
+                el('span', { text: place.name }),
             ]),
         ),
     );

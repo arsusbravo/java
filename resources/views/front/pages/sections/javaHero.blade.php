@@ -34,15 +34,15 @@
 
         {{-- Heading --}}
         <div class="java-hero__intro" data-intro>
-            <div class="max-w-4xl px-6 text-center">
-                <span class="java-chip mb-6">🌅 Welcome to Paradise</span>
+            <div class="max-w-4xl px-6 text-center java-hero__content">
+                <span class="java-chip mb-6 java-hero__chip">🌅 Welcome to Paradise</span>
                 <h1 class="font-playfair text-5xl md:text-7xl font-black mb-6 leading-tight java-hero__title">
                     Discover the <span class="text-java-accent">Magic</span><br>of Java Island
                 </h1>
                 <p class="text-lg md:text-2xl mb-10 font-light max-w-3xl mx-auto leading-relaxed java-hero__lead">
                     Ancient temples, smoking volcanoes, quiet beaches and lively cities: explore Java one province at a time.
                 </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center java-hero__actions">
                     <a href="#destinations" class="group inline-flex items-center gap-3 px-9 py-4 bg-java-accent hover:bg-java-accent/90 text-white rounded-full font-semibold transition-all duration-300 hover:-translate-y-1 shadow-xl">
                         <span>Explore Destinations</span>
                         <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
@@ -96,9 +96,10 @@
 <script type="application/json" id="java-map-data">@json($javaMap)</script>
 
 <style>
-    .java-hero { position: relative; height: 100vh; min-height: 560px; background: #a8c5ff; }
+    /* dvh: on phones 100vh is taller than the screen while the address bar shows, which cut off the panel */
+    .java-hero { position: relative; height: 100vh; height: 100dvh; min-height: 560px; background: #a8c5ff; }
     .java-hero.is-3d { height: 760vh; }
-    .java-hero__stage { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; }
+    .java-hero__stage { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 560px; overflow: hidden; }
     .java-hero__sky { position: absolute; inset: 0;
         background: radial-gradient(ellipse at 50% 110%, #ffd9a8 0%, #ffb4a2 22%, #a8c5ff 55%, #6c8fe0 100%); }
 
@@ -217,14 +218,34 @@
     @keyframes java-scroll { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(12px); opacity: 0 } }
 
     @media (max-width: 767px) {
-        .java-hero.is-3d .java-hero__intro { padding-top: 6rem; }
+        /* Phones in 3D: just the heading on top and two compact buttons at the bottom, so the island shows in between */
+        .java-hero.is-3d .java-hero__intro { padding-top: 5.5rem; }
+        .java-hero.is-3d .java-hero__content { height: 100%; display: flex; flex-direction: column; padding-bottom: 3.6rem; }
+        .java-hero.is-3d .java-hero__chip, .java-hero.is-3d .java-hero__lead { display: none; }
+        .java-hero.is-3d .java-hero__title { font-size: clamp(1.75rem, 8.4vw, 2.4rem); line-height: 1.15; margin: 0; }
+        .java-hero.is-3d .java-hero__actions { margin-top: auto; flex-direction: row; flex-wrap: wrap; gap: .5rem; }
+        .java-hero.is-3d .java-hero__actions a { padding: .65rem 1.1rem; font-size: .875rem; gap: .4rem; border-width: 0; box-shadow: 0 6px 16px rgba(14,42,71,.18); }
+        .java-hero.is-3d .java-hero__actions svg { display: none; }
+        .java-scroll-hint { bottom: .9rem; }
+        .java-scroll-hint__mouse { display: none; }
+        .java-dots { gap: .55rem; }
+        .java-dots button { width: 11px; height: 11px; }
         .java-panel { right: .75rem; left: .75rem; width: auto; top: auto; bottom: .75rem; translate: none; padding: 1rem 1.1rem; }
         .java-panel__blurb { display: none; }
+        .java-panel h2, .java-panel h3 { font-size: 1.35rem; line-height: 1.2; }
+        .java-panel__places { gap: .4rem; margin-top: .7rem; }
+        .java-panel__places a { font-size: .62rem; }
+        .java-panel__places span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+        .java-panel__places img { border-radius: .8rem; }
+        .java-panel__actions { margin-top: .75rem; }
+        /* The panel already says "Province 4 of 6"; the dots would only run into it */
+        .java-hero:has([data-panel]:not([hidden])) .java-dots { display: none; }
         .java-dots { left: .6rem; }
         .java-pin { --size: 56px; }
         .java-pin--place { --size: 46px; }
         .java-pin__tag { font-size: .7rem; }
-        .java-skip { bottom: auto; top: 5.5rem; right: .75rem; }
+        .java-skip { bottom: .6rem; right: .75rem; }
+        .java-hero:has([data-panel]:not([hidden])) .java-skip, .java-hero:has([data-card]:not([hidden])) .java-skip { display: none; }
         .java-card { bottom: .75rem; }
     }
 </style>
