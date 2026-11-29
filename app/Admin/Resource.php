@@ -71,6 +71,38 @@ abstract class Resource
         return [];
     }
 
+    /**
+     * Columns a CSV import accepts, as [column => help text]. Empty means no import.
+     *
+     * @return array<string, string>
+     */
+    public function importColumns(): array
+    {
+        return [];
+    }
+
+    /**
+     * Example rows for the downloadable sample CSV.
+     *
+     * @return list<array<string, string>>
+     */
+    public function importExample(): array
+    {
+        return [];
+    }
+
+    /**
+     * Save one CSV row. Returns false when the row was skipped (e.g. it already exists).
+     *
+     * @param  array<string, string>  $row
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function importRow(array $row): bool
+    {
+        return false;
+    }
+
     public function query(): Builder
     {
         return static::$model::query()->with(static::$with);
@@ -83,7 +115,7 @@ abstract class Resource
 
     public function title(Model $model): string
     {
-        return $model->name ?? $model->title ?? static::$singular . ' #' . $model->getKey();
+        return $model->name ?? $model->title ?? static::$singular.' #'.$model->getKey();
     }
 
     /**
@@ -114,6 +146,7 @@ abstract class Resource
             'group' => static::$group,
             'editable' => static::$editable,
             'creatable' => static::$creatable && static::$editable,
+            'importable' => static::$creatable && static::$editable && $this->importColumns() !== [],
         ];
     }
 }

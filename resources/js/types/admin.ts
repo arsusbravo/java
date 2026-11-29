@@ -6,6 +6,7 @@ export interface ResourceMeta {
     group: string;
     editable: boolean;
     creatable: boolean;
+    importable: boolean;
 }
 
 export interface NavGroup {

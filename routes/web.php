@@ -74,6 +74,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
             Route::get('/{resource}', 'index')->name('index');
             Route::get('/{resource}/create', 'create')->name('create');
             Route::post('/{resource}', 'store')->name('store');
+            Route::post('/{resource}/import', 'import')->name('import');
+            Route::get('/{resource}/import/example', 'importExample')->name('import-example');
             Route::get('/{resource}/{id}/edit', 'edit')->name('edit');
             Route::put('/{resource}/{id}', 'update')->name('update');
             Route::delete('/{resource}/{id}', 'destroy')->name('destroy');

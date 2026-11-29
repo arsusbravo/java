@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ImportCsvDialog from '@/components/admin/ImportCsvDialog.vue';
 import ToggleSwitch from '@/components/admin/ToggleSwitch.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
@@ -31,6 +32,7 @@ const props = defineProps<{
         label: string;
         attributes: Record<string, unknown>;
     }[];
+    importColumns: Record<string, string>;
     records: Paginated<RecordRow>;
     query: Record<string, string | null>;
 }>();
@@ -174,14 +176,21 @@ const label = (value: unknown) =>
                         {{ records.total === 1 ? 'record' : 'records' }}
                     </p>
                 </div>
-                <Link
-                    v-if="resource.creatable"
-                    :href="`${baseUrl}/create`"
-                    class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-                >
-                    <Plus class="size-4" />
-                    New {{ resource.singular }}
-                </Link>
+                <div class="flex flex-wrap items-center gap-2">
+                    <ImportCsvDialog
+                        v-if="resource.importable"
+                        :resource="resource"
+                        :columns="importColumns"
+                    />
+                    <Link
+                        v-if="resource.creatable"
+                        :href="`${baseUrl}/create`"
+                        class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                    >
+                        <Plus class="size-4" />
+                        New {{ resource.singular }}
+                    </Link>
+                </div>
             </div>
 
             <!-- Toolbar -->

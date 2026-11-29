@@ -8,20 +8,27 @@ use App\Admin\Field;
 use App\Admin\Resource;
 use App\Http\Controllers\Controller;
 use App\Models\Image;
+use App\Support\Csv;
 use App\Support\RichText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ResourceController extends Controller
 {
+    /** Most rows one CSV import may hold. */
+    protected const IMPORT_LIMIT = 1000;
+
     /**
      * List records with search, filters, sorting and pagination.
      */
@@ -33,7 +40,7 @@ class ResourceController extends Controller
         if ($request->filled('search')) {
             $query->where(function ($query) use ($request, $resource) {
                 foreach ($resource::$search as $column) {
-                    $query->orWhere($column, 'like', '%' . $request->search . '%');
+                    $query->orWhere($column, 'like', '%'.$request->search.'%');
                 }
             });
         }
@@ -77,6 +84,7 @@ class ResourceController extends Controller
                 'label' => $action['label'],
                 'attributes' => $action['attributes'],
             ])->values()->all(),
+            'importColumns' => $resource->meta()['importable'] ? $resource->importColumns() : [],
             'records' => $records,
             'query' => [
                 'search' => $request->search,
@@ -185,6 +193,72 @@ class ResourceController extends Controller
     }
 
     /**
+     * Add records from an uploaded CSV file. Nothing is saved when any row has an error;
+     * rows that already exist are skipped, so a corrected file can be uploaded again.
+     */
+    public function import(Request $request, string $resource): RedirectResponse
+    {
+        $resource = $this->importableResource($resource);
+        $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:5120']], [
+            'file.mimes' => 'Upload a .csv file (in Excel: File > Save As > CSV).',
+        ]);
+
+        ['headers' => $headers, 'rows' => $rows] = Csv::read($request->file('file')->getRealPath());
+        $columns = array_keys($resource->importColumns());
+
+        if ($unknown = array_diff($headers, $columns)) {
+            throw ValidationException::withMessages(['file' => 'Unknown column "'.implode('", "', $unknown).'". Allowed columns: '.implode(', ', $columns).'.']);
+        }
+
+        if ($rows === []) {
+            throw ValidationException::withMessages(['file' => 'The file has no rows below the header.']);
+        }
+
+        if (count($rows) > self::IMPORT_LIMIT) {
+            throw ValidationException::withMessages(['file' => 'Import at most '.self::IMPORT_LIMIT.' rows at a time.']);
+        }
+
+        $created = 0;
+        $errors = [];
+
+        DB::beginTransaction();
+
+        foreach ($rows as $line => $row) {
+            try {
+                $created += $resource->importRow($row) ? 1 : 0;
+            } catch (ValidationException $exception) {
+                $errors["rows.{$line}"] = "Row {$line}: ".implode(' ', Arr::flatten($exception->errors()));
+            }
+        }
+
+        if ($errors) {
+            DB::rollBack();
+
+            throw ValidationException::withMessages(['file' => 'Nothing was imported. Fix these rows and upload the file again.'] + $errors);
+        }
+
+        DB::commit();
+
+        $skipped = count($rows) - $created;
+        $label = strtolower($created === 1 ? $resource::$singular : $resource::$label);
+
+        return back()->with($created ? 'success' : 'info', trim("Imported {$created} {$label}.".($skipped ? " {$skipped} skipped because they already exist." : '')));
+    }
+
+    /**
+     * A sample CSV with every import column and a couple of example rows.
+     */
+    public function importExample(string $resource): HttpResponse
+    {
+        $resource = $this->importableResource($resource);
+
+        return response(Csv::write(array_keys($resource->importColumns()), $resource->importExample()), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$resource::$key}-import-example.csv\"",
+        ]);
+    }
+
+    /**
      * Store an image inserted in the rich text editor and return its URL.
      */
     public function editorImage(Request $request): JsonResponse
@@ -194,7 +268,7 @@ class ResourceController extends Controller
         $path = $request->file('image')->store('uploads/editor', 'public');
 
         // Root-relative, so content keeps working if the site moves to another domain
-        return response()->json(['url' => '/storage/' . $path]);
+        return response()->json(['url' => '/storage/'.$path]);
     }
 
     /**
@@ -364,6 +438,15 @@ class ResourceController extends Controller
     protected function resource(string $key): Resource
     {
         return Admin::find($key) ?? abort(404);
+    }
+
+    protected function importableResource(string $key): Resource
+    {
+        $resource = $this->editableResource($key, creating: true);
+
+        abort_unless($resource->meta()['importable'], 404);
+
+        return $resource;
     }
 
     protected function editableResource(string $key, bool $creating = false): Resource
