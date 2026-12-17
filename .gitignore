@@ -1,6 +1,7 @@
 /.phpunit.cache
 /bootstrap/ssr
 /node_modules
+/public/build
 /public/hot
 /public/storage
 /storage/*.key
@@ -11,8 +12,9 @@
 /vendor
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+!.env.production.example
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
@@ -34,3 +36,13 @@ yarn-error.log
 # Kept local only, not pushed
 /CLAUDE.md
 /.github/workflows/tests.yml
+
+# Data exports and databases: never in Git
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite-journal
+
+# Written by the Docker dev setup
+/compose.override.yml
+/compose.override.yaml

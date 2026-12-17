@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Destination;
 use App\Models\DestinationType;
-use Illuminate\Database\Seeder;
 
 class DestinationTypeSeeder extends Seeder
 {

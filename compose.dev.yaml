@@ -1,0 +1,78 @@
+# Local development in Docker, next to (not instead of) Herd:
+#   docker compose -f compose.dev.yaml up -d --build
+#   open http://localhost:8090
+# It has its own project name, its own MySQL 8.4 and its own node_modules, and it never
+# writes cached config into the working tree, so https://java.test (Herd) keeps working as before.
+
+name: java-dev
+
+services:
+  app:
+    image: serversideup/php:8.3-fpm-nginx
+    env_file: .env
+    environment:
+      APP_URL: http://localhost:8090
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: java
+      DB_USERNAME: java
+      DB_PASSWORD: secret
+      LOG_CHANNEL: stderr
+      # Migrate on start, but no "optimize" (it would write bootstrap/cache/*.php into
+      # the working tree, which Herd would then load) and no storage:link (Herd's link stays)
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_OPTIMIZE: "false"
+      AUTORUN_LARAVEL_CONFIG_CACHE: "false"
+      AUTORUN_LARAVEL_ROUTE_CACHE: "false"
+      AUTORUN_LARAVEL_VIEW_CACHE: "false"
+      AUTORUN_LARAVEL_EVENT_CACHE: "false"
+      AUTORUN_LARAVEL_STORAGE_LINK: "false"
+      AUTORUN_LARAVEL_MIGRATION_TIMEOUT: "90"
+      PHP_OPCACHE_ENABLE: "0"
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # Vite with hot reload. The Wayfinder plugin runs artisan, so this image has PHP and Node.
+  vite:
+    build:
+      context: .
+      target: node-php
+    # exec: Vite gets the stop signal and removes public/hot, so Herd goes back to public/build
+    command: sh -c "npm ci --no-audit --no-fund && exec node_modules/.bin/vite"
+    environment:
+      # Makes laravel-vite-plugin listen on 0.0.0.0 and point the browser at localhost
+      LARAVEL_SAIL: "1"
+      VITE_PORT: "5174"
+    ports:
+      - "127.0.0.1:5174:5174"
+    volumes:
+      - .:/app
+      # Linux packages in a volume, so the Mac's node_modules (used by Herd) stay untouched
+      - node_modules:/app/node_modules
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: java
+      MYSQL_USER: java
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: secret
+    ports:
+      - "127.0.0.1:33061:3306"
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql:
+  node_modules:

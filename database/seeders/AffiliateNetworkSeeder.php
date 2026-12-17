@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\AffiliateNetwork;
-use Illuminate\Database\Seeder;
 
 class AffiliateNetworkSeeder extends Seeder
 {

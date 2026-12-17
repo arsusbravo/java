@@ -1,0 +1,66 @@
+# Version control and CI
+.git
+.github
+.gitignore
+.gitattributes
+
+# Secrets and data exports: never in an image
+.env
+.env.*
+!.env.example
+!.env.production.example
+**/*.sql
+**/*.sql.gz
+**/*.sqlite
+**/*.sqlite-journal
+**/*.zip
+**/*.tar.gz
+**/.env
+auth.json
+
+# Installed in the image itself
+node_modules
+vendor
+
+# Built in the image
+public/build
+public/hot
+public/storage
+bootstrap/ssr
+resources/js/actions
+resources/js/routes
+resources/js/wayfinder
+
+# Runtime files: user uploads live in the "storage" volume, logs go to stderr
+storage
+bootstrap/cache/*.php
+
+# Tests, caches and editor files
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+**/.DS_Store
+.idea
+.vscode
+.fleet
+.zed
+.nova
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+npm-debug.log
+yarn-error.log
+**/*.log
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+compose*.yml
+compose*.yaml
+
+# Local tooling
+CLAUDE.md
+.mcp.json
+boost.json
+docs
